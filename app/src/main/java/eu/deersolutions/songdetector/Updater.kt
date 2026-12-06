@@ -16,6 +16,12 @@ import java.net.URL
 object Updater {
     private const val TAG = "SongDetector"
 
+    fun enabled(ctx: Context) =
+        ctx.getSharedPreferences("detector", Context.MODE_PRIVATE).getBoolean("checkUpdates", true)
+
+    fun setEnabled(ctx: Context, on: Boolean) =
+        ctx.getSharedPreferences("detector", Context.MODE_PRIVATE).edit().putBoolean("checkUpdates", on).apply()
+
     class Release(val version: String, val apkUrl: String, val apkName: String, val notes: String)
 
     /** Nejnovější vydání, nebo null (bez internetu, chyba, žádné APK). Volat mimo hlavní vlákno. */

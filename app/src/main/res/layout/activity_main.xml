@@ -321,6 +321,33 @@
                 android:textSize="14sp" />
         </LinearLayout>
 
+        <!-- Aktualizace -->
+        <LinearLayout
+            style="@style/Card"
+            android:layout_marginTop="28dp">
+
+            <Switch
+                android:id="@+id/updateSwitch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="Kontrolovat aktualizace"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp"
+                android:thumbTint="@color/switch_thumb"
+                android:trackTint="@color/switch_track" />
+
+            <TextView
+                android:id="@+id/updateInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:lineSpacingMultiplier="1.15"
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp" />
+        </LinearLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

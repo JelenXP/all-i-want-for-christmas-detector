@@ -7,7 +7,8 @@ Cílem je chytit už úvodní zvonky, ještě než začne zpěv.
 Rozpoznávání běží lokálně. V APK jsou jen otisky skladby
 (`app/src/main/assets/*.bin`, čísla), ne samotná nahrávka. Internet aplikace používá jen při otevření:
 zeptá se veřejného API GitHubu na nejnovější vydání, a když je novější, nabídne stažení APK.
-Instalaci potvrzuje uživatel sám.
+Instalaci potvrzuje uživatel sám. Kontrolu jde v aplikaci vypnout přepínačem **Kontrolovat aktualizace**;
+pak se aplikace nikam nepřipojuje. Veškerá síťová komunikace je v `Updater.kt`.
 
 ## Stažení
 
@@ -101,7 +102,8 @@ skript níže to dělá sám.
 ## Vydání nové verze
 
 1. Zvyš `versionCode` a `versionName` v `app/build.gradle.kts`, commitni a pushni.
-2. `.	oolselease.ps1 "co je nového"`: sestaví podepsané APK a vytvoří GitHub Release `v<verze>`.
+2. `.	ools
+elease.ps1 "co je nového"`: sestaví podepsané APK a vytvoří GitHub Release `v<verze>`.
 
 Podpisový klíč a hesla jsou v `keystore.properties` (není v gitu). Bez stejného klíče nejde aplikaci
 aktualizovat, jen odinstalovat a nainstalovat znovu, proto si klíč zálohuj.

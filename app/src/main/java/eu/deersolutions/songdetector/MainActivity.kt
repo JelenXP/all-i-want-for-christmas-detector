@@ -49,6 +49,8 @@ class MainActivity : ComponentActivity() {
     private lateinit var updateTitle: TextView
     private lateinit var updateText: TextView
     private lateinit var updateButton: Button
+    private lateinit var updateSwitch: Switch
+    private lateinit var updateInfo: TextView
     private lateinit var calibInfo: TextView
     private lateinit var calibApply: TextView
     private lateinit var notifLink: TextView
@@ -165,8 +167,17 @@ class MainActivity : ComponentActivity() {
         updateTitle = findViewById(R.id.updateTitle)
         updateText = findViewById(R.id.updateText)
         updateButton = findViewById(R.id.updateButton)
+        updateSwitch = findViewById(R.id.updateSwitch)
+        updateInfo = findViewById(R.id.updateInfo)
+        updateSwitch.isChecked = Updater.enabled(this)
+        renderUpdateInfo()
+        updateSwitch.setOnCheckedChangeListener { _, on ->
+            Updater.setEnabled(this, on)
+            renderUpdateInfo()
+            if (on) checkUpdate() else updateCard.visibility = View.GONE
+        }
         // jen když aplikaci otevře uživatel (ne po otočení obrazovky ani na pozadí)
-        if (savedInstanceState == null) checkUpdate()
+        if (savedInstanceState == null && Updater.enabled(this)) checkUpdate()
 
         if (!ReferenceStore.isLoaded) thread(name = "reference") {
             ReferenceStore.preload(applicationContext)
@@ -303,11 +314,19 @@ class MainActivity : ComponentActivity() {
         if (missing.isEmpty()) startWithConsent() else perms.launch(missing.toTypedArray())
     }
 
+    private fun renderUpdateInfo() {
+        updateInfo.text = if (updateSwitch.isChecked)
+            "Při otevření aplikace se jednou zeptám GitHubu (api.github.com), jestli je novější verze. " +
+                "Neposílám nic o tobě ani o tom, co aplikace slyší nebo vidí. Máš ${BuildConfig.VERSION_NAME}."
+        else
+            "Aplikace se nikam nepřipojuje. Nové verze najdeš na github.com/${BuildConfig.UPDATE_REPO}. Máš ${BuildConfig.VERSION_NAME}."
+    }
+
     private fun checkUpdate() = thread(name = "update") {
         val rel = Updater.latest() ?: return@thread
         if (!Updater.isNewer(rel.version, BuildConfig.VERSION_NAME)) return@thread
         runOnUiThread {
-            if (isFinishing) return@runOnUiThread
+            if (isFinishing || !Updater.enabled(this)) return@runOnUiThread
             updateTitle.text = "Je tu nová verze ${rel.version}"
             val notes = rel.notes.lineSequence().map { it.trim().trimStart('-', '*', ' ') }
                 .filter { it.isNotEmpty() && !it.startsWith("#") }.take(3).joinToString("\n")

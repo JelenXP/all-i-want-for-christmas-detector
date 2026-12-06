@@ -18,8 +18,8 @@ android {
         applicationId = "eu.deersolutions.songdetector"
         minSdk = 29
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.0.0"
+        versionCode = 3
+        versionName = "1.0.1"
         // repozitář, kde aplikace hledá nové verze (GitHub Releases)
         buildConfigField("String", "UPDATE_REPO", "\"JelenXP/all-i-want-for-christmas-detector\"")
     }

@@ -55,8 +55,7 @@ class ScreenWatcher : AccessibilityService() {
                 Log.i(TAG, "na obrazovce $pkg: $hit → ztlumeno (vrátit=$restore)")
                 val app = appName(pkg)
                 PhoneAudio.noticeTitle(this,
-                    if (restore) "Je na obrazovce v aplikaci $app, ztlumil jsem zvuk médií. Až ji odscrolluješ, zvuk vrátím."
-                    else "Je na obrazovce v aplikaci $app. Zvuk máš ztlumený, nechávám ho tak.",
+                    getString(if (restore) R.string.screen_muted else R.string.screen_already, app),
                     cooldownMs = 10_000)
                 mutedHere = true
             }

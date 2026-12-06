@@ -64,7 +64,7 @@ class MainActivity : ComponentActivity() {
         ActivityResultContracts.RequestMultiplePermissions()
     ) { res ->
         if (res[Manifest.permission.RECORD_AUDIO] == true) startWithConsent()
-        else showError("Bez přístupu k mikrofonu nemůžu hlídat. Povol ho v nastavení aplikace.")
+        else showError(getString(R.string.err_mic))
     }
 
     /** Souhlas se záznamem obrazovky; aplikace z něj používá jen zvuk. */
@@ -73,7 +73,7 @@ class MainActivity : ComponentActivity() {
     ) { res ->
         val ok = res.resultCode == Activity.RESULT_OK && res.data != null
         if (!ok && !isRunning())
-            showError("Záznam obrazovky jsi nepovolil, hlídám bez něj.")
+            showError(getString(R.string.err_projection))
         startDetector(if (ok) res else null)
     }
 
@@ -215,36 +215,36 @@ class MainActivity : ComponentActivity() {
         refName.text = Config.SONG_TITLE
         refMeta.text = when {
             ref != null ->
-                "Otisk celé nahrávky, ${Notifications.position(ref.seconds)}. Poznám jen originál, ne cover ani živé provedení."
+                getString(R.string.ref_meta, Notifications.position(ref.seconds))
             ReferenceStore.missing ->
-                "V aplikaci chybí otisk skladby. Vytvoř ho skriptem tools/make-reference.ps1 a aplikaci sestav znovu."
-            else -> "Načítám otisk skladby…"
+                getString(R.string.ref_missing)
+            else -> getString(R.string.ref_loading)
         }
 
         val last = s.scores.lastOrNull()
-        status.text = when (s.phase) {
-            DetectorState.Phase.STOPPED -> "Zastaveno"
-            DetectorState.Phase.WARMING_UP -> "Spouštím"
-            DetectorState.Phase.LISTENING -> "Hlídám"
-            DetectorState.Phase.SILENCE -> "Ticho"
-            DetectorState.Phase.COOLDOWN -> "Skladba zazněla"
-        }
+        status.setText(when (s.phase) {
+            DetectorState.Phase.STOPPED -> R.string.phase_stopped
+            DetectorState.Phase.WARMING_UP -> R.string.phase_starting
+            DetectorState.Phase.LISTENING -> R.string.phase_listening
+            DetectorState.Phase.SILENCE -> R.string.phase_silence
+            DetectorState.Phase.COOLDOWN -> R.string.phase_cooldown
+        })
         statusDetail.text = when (s.phase) {
             DetectorState.Phase.STOPPED ->
-                if (s.lastHitAt > 0) "Naposledy ${formatWhen(s.lastHitAt)}, nahrávka byla na ${Notifications.position(s.lastHitPos)}"
-                else "Spusť hlídání a nech telefon u sebe"
-            DetectorState.Phase.WARMING_UP -> "Nahrávám první 2 s, pak začnu porovnávat"
+                if (s.lastHitAt > 0) getString(R.string.detail_last, formatWhen(s.lastHitAt), Notifications.position(s.lastHitPos))
+                else getString(R.string.detail_idle)
+            DetectorState.Phase.WARMING_UP -> getString(R.string.detail_warming)
             DetectorState.Phase.LISTENING ->
-                "Shoda ${(last ?: 0) * Config.MIN_MATCHES / DetectorState.thresholdStep} % prahu"
-            DetectorState.Phase.SILENCE -> "Kolem je ticho, čekám na zvuk"
+                getString(R.string.detail_listening, (last ?: 0) * Config.MIN_MATCHES / DetectorState.thresholdStep)
+            DetectorState.Phase.SILENCE -> getString(R.string.detail_silence)
             DetectorState.Phase.COOLDOWN ->
-                "Zachyceno ${formatWhen(s.lastHitAt)} na ${Notifications.position(s.lastHitPos)}. Znovu hlídám od ${formatClock(s.cooldownUntil)}"
+                getString(R.string.detail_cooldown, formatWhen(s.lastHitAt), Notifications.position(s.lastHitPos), formatClock(s.cooldownUntil))
         }
         dot.backgroundTintList = ContextCompat.getColorStateList(
             this, if (running) R.color.accent else R.color.bar)
         scores.setScores(s.scores)
 
-        toggle.text = if (running) "Přestat hlídat" else "Začít hlídat"
+        toggle.setText(if (running) R.string.toggle_stop else R.string.toggle_start)
         toggle.isEnabled = running || ref != null
 
         renderCalibration()
@@ -253,15 +253,15 @@ class MainActivity : ComponentActivity() {
         muteOptions.visibility = if (on) View.VISIBLE else View.GONE
         val notif = PhoneAudio.notificationAccess(this)
         val a11y = PhoneAudio.accessibilityOn(this)
-        setLink(notifLink, notif, "Povolit přístup k notifikacím")
-        setLink(a11yLink, a11y, "Zapnout v nastavení přístupnosti")
+        setLink(notifLink, notif, getString(R.string.link_notif))
+        setLink(a11yLink, a11y, getString(R.string.link_a11y))
         restrictedHint.visibility = if (notif && a11y) View.GONE else View.VISIBLE
         muteInfo.text = when {
-            !on -> "Když skladbu pustí Instagram, YouTube nebo jiná aplikace, zastavím ji nebo ztlumím dřív, než zazní zpěv."
+            !on -> getString(R.string.mute_info_off)
             DetectorState.capturing ->
-                "Slyším i přímo zvuk telefonu, skladbu poznám zhruba do sekundy."
+                getString(R.string.mute_info_capture)
             else ->
-                "Při hlídání ztlumím i tehdy, když skladbu z reproduktoru telefonu chytí mikrofon."
+                getString(R.string.mute_info_on)
         }
     }
 
@@ -275,33 +275,31 @@ class MainActivity : ComponentActivity() {
         val st = Calibration.stats(this)
         if (st == null) {
             val h = Calibration.hours(this)
-            calibInfo.text = "Práh podle okolí doporučím po ${Calibration.MIN_HOURS.toInt()} h hlídání, zatím %.1f h.".format(h)
+            calibInfo.text = getString(R.string.calib_wait, Calibration.MIN_HOURS.toInt(), h)
             calibApply.visibility = View.GONE
             return
         }
         val cur = DetectorState.thresholdStep
-        calibInfo.text = "Za %.0f h hlídání byla nejvyšší náhodná shoda %d %% výchozího prahu. ".format(st.hours, st.maxPct) +
-            if (st.suggestedStep == cur) "Práh $cur tomu odpovídá."
-            else "Doporučený práh je ${st.suggestedStep}, aby nehlásilo planě a přitom chytalo co nejdřív."
-        calibApply.text = "Použít práh ${st.suggestedStep}"
+        calibInfo.text = getString(R.string.calib_stats, st.hours, st.maxPct) +
+            if (st.suggestedStep == cur) getString(R.string.calib_ok, cur)
+            else getString(R.string.calib_suggest, st.suggestedStep)
+        calibApply.text = getString(R.string.calib_apply, st.suggestedStep)
         calibApply.visibility = if (st.suggestedStep == cur) View.GONE else View.VISIBLE
     }
 
     private fun renderThreshold(step: Int) {
         calibCheckedAt = 0L
         resetThreshold.visibility = if (step == Config.MIN_MATCHES) View.GONE else View.VISIBLE
-        resetThreshold.text = "Vrátit výchozí práh ${Config.MIN_MATCHES}"
+        resetThreshold.text = getString(R.string.reset_threshold, Config.MIN_MATCHES)
     }
 
     private fun renderCountdown() {
         val today = LocalDate.now()
         val days = ChronoUnit.DAYS.between(today, LocalDate.of(today.year, 12, 24))
         countdown.text = when {
-            today.monthValue != 12 || days < 0 -> "Hra běží od 1. do 24. prosince"
-            days == 0L -> "Dnes je Štědrý den, vydrž do večera"
-            days == 1L -> "Do Štědrého dne zbývá 1 den"
-            days in 2..4 -> "Do Štědrého dne zbývají $days dny"
-            else -> "Do Štědrého dne zbývá $days dní"
+            today.monthValue != 12 || days < 0 -> getString(R.string.countdown_off)
+            days == 0L -> getString(R.string.countdown_today)
+            else -> resources.getQuantityString(R.plurals.countdown_days, days.toInt(), days.toInt())
         }
     }
 
@@ -316,10 +314,9 @@ class MainActivity : ComponentActivity() {
 
     private fun renderUpdateInfo() {
         updateInfo.text = if (updateSwitch.isChecked)
-            "Při otevření aplikace se jednou zeptám GitHubu (api.github.com), jestli je novější verze. " +
-                "Neposílám nic o tobě ani o tom, co aplikace slyší nebo vidí. Máš ${BuildConfig.VERSION_NAME}."
+            getString(R.string.update_info_on, BuildConfig.VERSION_NAME)
         else
-            "Aplikace se nikam nepřipojuje. Nové verze najdeš na github.com/${BuildConfig.UPDATE_REPO}. Máš ${BuildConfig.VERSION_NAME}."
+            getString(R.string.update_info_off, BuildConfig.UPDATE_REPO, BuildConfig.VERSION_NAME)
     }
 
     private fun checkUpdate() = thread(name = "update") {
@@ -327,21 +324,21 @@ class MainActivity : ComponentActivity() {
         if (!Updater.isNewer(rel.version, BuildConfig.VERSION_NAME)) return@thread
         runOnUiThread {
             if (isFinishing || !Updater.enabled(this)) return@runOnUiThread
-            updateTitle.text = "Je tu nová verze ${rel.version}"
+            updateTitle.text = getString(R.string.update_title, rel.version)
             val notes = rel.notes.lineSequence().map { it.trim().trimStart('-', '*', ' ') }
                 .filter { it.isNotEmpty() && !it.startsWith("#") }.take(3).joinToString("\n")
             updateText.text = (if (notes.isNotEmpty()) "$notes\n\n" else "") +
-                "Máš ${BuildConfig.VERSION_NAME}. Po stažení klepni na oznámení a aktualizaci nainstaluj."
+                getString(R.string.update_text, BuildConfig.VERSION_NAME)
             updateButton.isEnabled = true
-            updateButton.text = "Stáhnout aktualizaci"
+            updateButton.setText(R.string.update_download)
             updateButton.setOnClickListener {
                 try {
                     Updater.download(this, rel)
                     updateButton.isEnabled = false
-                    updateButton.text = "Stahuje se"
-                    updateText.text = "Stahuji ${rel.apkName} do Stažených souborů. Až bude hotovo, klepni na oznámení o stažení a potvrď instalaci."
+                    updateButton.setText(R.string.update_downloading_btn)
+                    updateText.text = getString(R.string.update_downloading, rel.apkName)
                 } catch (e: Exception) {
-                    showError("Stažení se nepodařilo spustit: ${e.message}")
+                    showError(getString(R.string.err_download, e.message ?: ""))
                 }
             }
             updateCard.visibility = View.VISIBLE
@@ -357,7 +354,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun setLink(v: TextView, granted: Boolean, action: String) {
-        v.text = if (granted) "Povoleno" else action
+        v.text = if (granted) getString(R.string.granted) else action
         v.isEnabled = !granted
         v.setTextColor(ContextCompat.getColor(this, if (granted) R.color.text_secondary else R.color.accent_text))
     }
@@ -378,7 +375,7 @@ class MainActivity : ComponentActivity() {
         for (i in listOfNotNull(first, fallback)) {
             try { startActivity(i); return } catch (_: android.content.ActivityNotFoundException) { }
         }
-        showError("Nastavení se nepodařilo otevřít. Najdi ho v Nastavení telefonu.")
+        showError(getString(R.string.err_settings))
     }
 
     private fun askConsent() {
@@ -387,7 +384,7 @@ class MainActivity : ComponentActivity() {
 
     private fun startDetector(projection: androidx.activity.result.ActivityResult?) {
         if (ReferenceStore.info() == null) {
-            showError("Bez otisku skladby nemám s čím porovnávat."); return
+            showError(getString(R.string.err_no_ref)); return
         }
         val i = Intent(this, DetectorService::class.java)
         if (projection != null) i.putExtra(DetectorService.EXTRA_RESULT, projection.resultCode)
@@ -408,6 +405,6 @@ class MainActivity : ComponentActivity() {
     private fun formatClock(t: Long) = DateFormat.getTimeFormat(this).format(Date(t))
 
     private fun formatWhen(t: Long): String =
-        if (DateUtils.isToday(t)) "dnes v ${formatClock(t)}"
-        else "${DateFormat.getMediumDateFormat(this).format(Date(t))} v ${formatClock(t)}"
+        if (DateUtils.isToday(t)) getString(R.string.when_today, formatClock(t))
+        else getString(R.string.when_date, DateFormat.getMediumDateFormat(this).format(Date(t)), formatClock(t))
 }

@@ -75,7 +75,7 @@ class MediaWatcher : NotificationListenerService() {
         main.postDelayed({
             if (c.playbackState?.state == PlaybackState.STATE_PLAYING) PhoneAudio.mute(this)
         }, 400)
-        PhoneAudio.noticeTitle(this, "Pozastavil jsem ji v aplikaci ${appName(c.packageName)}.")
+        PhoneAudio.noticeTitle(this, getString(R.string.media_paused, appName(c.packageName)))
     }
 
     private fun appName(pkg: String): String = try {

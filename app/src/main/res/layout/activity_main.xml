@@ -21,7 +21,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-medium"
-            android:text="Song Detector"
+            android:text="@string/app_name"
             android:textColor="@color/text_primary"
             android:textSize="20sp" />
 
@@ -62,7 +62,7 @@
                 android:id="@+id/updateButton"
                 style="@style/Btn.Primary"
                 android:layout_marginTop="16dp"
-                android:text="Stáhnout aktualizaci" />
+                android:text="@string/update_download" />
         </LinearLayout>
 
         <!-- Hlídaná skladba -->
@@ -74,7 +74,7 @@
                 style="@style/Label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Hlídaná skladba" />
+                android:text="@string/watched_song" />
 
             <TextView
                 android:id="@+id/refName"
@@ -142,7 +142,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:lineSpacingMultiplier="1.15"
-                android:text="Shoda za posledních 20 s. Čáru prahu posuneš prstem: výš znamená méně falešných poplachů, níž citlivější hlídání."
+                android:text="@string/chart_caption"
                 android:textColor="@color/text_muted"
                 android:textSize="12sp" />
 
@@ -192,7 +192,7 @@
                 android:layout_height="wrap_content"
                 android:minHeight="48dp"
                 android:fontFamily="sans-serif-medium"
-                android:text="Ztlumit telefon, když skladbu hraje sám"
+                android:text="@string/mute_switch"
                 android:textColor="@color/text_primary"
                 android:textSize="16sp"
                 android:thumbTint="@color/switch_thumb"
@@ -218,7 +218,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:text="Přehrávače: Spotify, YouTube, YouTube Music a další. Skladbu pozastavím podle názvu, než začne hrát."
+                    android:text="@string/mute_players"
                     android:textColor="@color/text_primary"
                     android:textSize="14sp" />
 
@@ -233,7 +233,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:text="Instagram, TikTok, Facebook, YouTube a prohlížeče: když je na obrazovce název skladby, ztlumím zvuk a po odscrollování ho vrátím."
+                    android:text="@string/mute_screen"
                     android:textColor="@color/text_primary"
                     android:textSize="14sp" />
 
@@ -249,7 +249,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:lineSpacingMultiplier="1.15"
-                    android:text="Když je volba v nastavení šedá: Informace o aplikaci Song Detector, menu ⋮, Povolit omezená nastavení. Pak to zkus znovu."
+                    android:text="@string/restricted_hint"
                     android:textColor="@color/text_muted"
                     android:textSize="12sp" />
 
@@ -259,7 +259,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
                     android:minHeight="48dp"
-                    android:text="Navíc poslouchat zvuk telefonu přes záznam obrazovky"
+                    android:text="@string/capture_switch"
                     android:textColor="@color/text_primary"
                     android:textSize="14sp"
                     android:thumbTint="@color/switch_thumb"
@@ -269,7 +269,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:lineSpacingMultiplier="1.15"
-                    android:text="Pozná skladbu i bez názvu, zhruba do sekundy. Během záznamu ale Android skrývá většinu notifikací a při každém spuštění hlídání se ptá."
+                    android:text="@string/capture_info"
                     android:textColor="@color/text_muted"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -300,7 +300,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Systém může hlídání na pozadí uspat."
+                android:text="@string/battery_text"
                 android:textColor="@color/text_secondary"
                 android:textSize="14sp" />
 
@@ -316,7 +316,7 @@
                 android:gravity="center_vertical"
                 android:paddingStart="8dp"
                 android:paddingEnd="8dp"
-                android:text="Povolit běh na pozadí"
+                android:text="@string/battery_link"
                 android:textColor="@color/accent_text"
                 android:textSize="14sp" />
         </LinearLayout>
@@ -332,7 +332,7 @@
                 android:layout_height="wrap_content"
                 android:minHeight="48dp"
                 android:fontFamily="sans-serif-medium"
-                android:text="Kontrolovat aktualizace"
+                android:text="@string/update_switch"
                 android:textColor="@color/text_primary"
                 android:textSize="16sp"
                 android:thumbTint="@color/switch_thumb"
@@ -352,7 +352,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Po restartu telefonu otevři aplikaci a spusť hlídání znovu. Když mikrofon používá hovor nebo jiná aplikace, detekce stojí."
+            android:text="@string/footer"
             android:textColor="@color/text_muted"
             android:textSize="13sp"
             android:lineSpacingMultiplier="1.15" />

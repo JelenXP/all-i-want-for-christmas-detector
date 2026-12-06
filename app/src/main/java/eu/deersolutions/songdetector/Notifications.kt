@@ -35,14 +35,14 @@ object Notifications {
     fun createChannels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel(CH_SERVICE, "Naslouchání", NotificationManager.IMPORTANCE_LOW))
+            NotificationChannel(CH_SERVICE, ctx.getString(R.string.ch_service), NotificationManager.IMPORTANCE_LOW))
         nm.deleteNotificationChannel("blocked")
         nm.createNotificationChannel(
-            NotificationChannel(CH_BLOCKED, "Zastavení a ztlumení", NotificationManager.IMPORTANCE_HIGH).apply {
+            NotificationChannel(CH_BLOCKED, ctx.getString(R.string.ch_blocked), NotificationManager.IMPORTANCE_HIGH).apply {
                 setSound(null, null)
             })
         nm.createNotificationChannel(
-            NotificationChannel(CH_HIT, "Skladba hraje", NotificationManager.IMPORTANCE_HIGH).apply {
+            NotificationChannel(CH_HIT, ctx.getString(R.string.ch_hit), NotificationManager.IMPORTANCE_HIGH).apply {
                 enableVibration(true)
                 vibrationPattern = HIT_VIBRATION
             })
@@ -57,7 +57,7 @@ object Notifications {
             BLOCKED_ID,
             NotificationCompat.Builder(ctx, CH_BLOCKED)
                 .setSmallIcon(R.drawable.ic_listen)
-                .setContentTitle("Pozor, ${Config.SONG_TITLE}")
+                .setContentTitle(ctx.getString(R.string.blocked_title, Config.SONG_TITLE))
                 .setContentText(text)
                 .setContentIntent(openApp(ctx))
                 .setAutoCancel(true)
@@ -80,10 +80,10 @@ object Notifications {
         )
         return NotificationCompat.Builder(ctx, CH_SERVICE)
             .setSmallIcon(R.drawable.ic_listen)
-            .setContentTitle("Hlídám")
+            .setContentTitle(ctx.getString(R.string.notif_listening))
             .setContentText(Config.SONG_TITLE)
             .setContentIntent(openApp(ctx))
-            .addAction(0, "Přestat", stop)
+            .addAction(0, ctx.getString(R.string.notif_stop), stop)
             .setOngoing(true)
             .build()
     }
@@ -96,19 +96,17 @@ object Notifications {
             != PackageManager.PERMISSION_GRANTED) return
 
         val version = when {
-            m.speed > 1.04f -> "Zrychlená verze. "
-            m.speed < 0.96f -> "Zpomalená verze. "
+            m.speed > 1.04f -> ctx.getString(R.string.hit_faster)
+            m.speed < 0.96f -> ctx.getString(R.string.hit_slower)
             else -> ""
         }
-        val where = version + if (m.isIntro) "Úvod, nahrávka je na ${position(m.positionSeconds)}."
-                    else "Nahrávka je na ${position(m.positionSeconds)}."
-        val text = if (muted) "$where Hrál ji tvůj telefon, ztlumil jsem zvuk médií."
-                   else "$where Zakryj si uši."
+        val where = version + ctx.getString(if (m.isIntro) R.string.hit_intro else R.string.hit_pos, position(m.positionSeconds))
+        val text = ctx.getString(if (muted) R.string.hit_muted else R.string.hit_cover, where)
         NotificationManagerCompat.from(ctx).notify(
             HIT_ID,
             NotificationCompat.Builder(ctx, CH_HIT)
                 .setSmallIcon(R.drawable.ic_listen)
-                .setContentTitle("Hraje ${Config.SONG_TITLE}")
+                .setContentTitle(ctx.getString(R.string.hit_title, Config.SONG_TITLE))
                 .setContentText(text)
                 .setContentIntent(openApp(ctx))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)

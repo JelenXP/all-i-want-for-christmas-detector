@@ -1,130 +1,122 @@
 # Song Detector
 
-Android aplikace pro prosincovou hru: hlídá mikrofonem jednu skladbu,
-*All I Want for Christmas Is You*, a jakmile ji zachytí, zavibruje a pošle notifikaci.
-Cílem je chytit už úvodní zvonky, ještě než začne zpěv.
+English | [Česky](README.cs.md)
 
-Rozpoznávání běží lokálně. V APK jsou jen otisky skladby
-(`app/src/main/assets/*.bin`, čísla), ne samotná nahrávka. Internet aplikace používá jen při otevření:
-zeptá se veřejného API GitHubu na nejnovější vydání, a když je novější, nabídne stažení APK.
-Instalaci potvrzuje uživatel sám. Kontrolu jde v aplikaci vypnout přepínačem **Kontrolovat aktualizace**;
-pak se aplikace nikam nepřipojuje. Veškerá síťová komunikace je v `Updater.kt`.
+An Android app for a December game: it listens for one song, *All I Want for Christmas Is You*,
+through the microphone and vibrates and sends a notification as soon as it hears it.
+The goal is to catch the opening bells before the singing starts.
 
-## Stažení
+Recognition runs on the phone. The APK contains only fingerprints of the song
+(`app/src/main/assets/*.bin`, numbers), not the recording itself. The app uses the internet only when opened:
+it asks the public GitHub API for the latest release and, if it is newer, offers to download the APK.
+The user confirms the installation. The check can be turned off with the **Check for updates** switch;
+then the app does not connect anywhere. All network code is in `Updater.kt`.
 
-Hotové APK je v [Releases](https://github.com/JelenXP/all-i-want-for-christmas-detector/releases). Při instalaci mimo obchod
-Android i antivir (např. AVG) varují; aplikace potřebuje mikrofon a běží na pozadí.
+The UI is in English and Czech. On Android 13+ the language can be picked per app in the system settings.
 
-## Sestavení a instalace
+## Download
+
+The ready APK is in [Releases](https://github.com/JelenXP/all-i-want-for-christmas-detector/releases).
+Android and antivirus apps (e.g. AVG) warn when installing outside a store; the app needs the microphone
+and runs in the background.
+
+## Build and install
 
 ```powershell
 .\gradlew.bat assembleDebug
 ```
 
-APK: `app\build\outputs\apk\debug\app-debug.apk`. Nainstaluj ho přes `adb install` nebo zkopíruj do telefonu.
-Gradle potřebuje JDK, třeba to z Android Studia (`C:\Program Files\Android\Android Studio\jbr`).
+APK: `app\build\outputs\apk\debug\app-debug.apk`. Install it with `adb install` or copy it to the phone.
+Gradle needs a JDK, for example the one bundled with Android Studio (`C:\Program Files\Android\Android Studio\jbr`).
 
-V telefonu: otevřít aplikaci, **Začít hlídat**, povolit mikrofon a notifikace a klepnout na
-**Povolit běh na pozadí**. Na Xiaomi, Samsungu a Huaweii je navíc potřeba ručně povolit autostart
-(viz dontkillmyapp.com). Po restartu telefonu je nutné hlídání znovu spustit z aplikace.
+On the phone: open the app, tap **Start listening**, allow the microphone and notifications and tap
+**Allow running in the background**. On Xiaomi, Samsung and Huawei you also need to allow autostart manually
+(see dontkillmyapp.com). After a phone restart, start listening again from the app.
 
-## Jak to rozpoznává
+## How it recognizes the song
 
-1. Mikrofon 16 kHz, zdroj `UNPROCESSED` nebo `VOICE_RECOGNITION`, tedy bez potlačení šumu, které by hudbu ořezalo.
-2. Každých 0,256 s se z posledních 2 s spočítá spektrogram. Od každého pásma se odečte jeho průměr,
-   čímž se potlačí zabarvení mikrofonu a stálý hluk. Pak se najdou špičky a z jejich dvojic se udělají hashe.
-3. Nové hashe hlasují pro časový posun vůči nahrávce. Hlasy se sčítají za poslední ~3 s,
-   takže když skladba hraje, důkaz se hromadí na jednom posunu, zatímco náhodné shody z hluku se rozprostřou.
-4. Poplach nastane při skóre ≥ 10 kdekoli ve skladbě, nebo ≥ 8, když shoda míří do prvních 20 s.
-   Do úvodu padne jen malý zlomek náhodných shod, proto pro něj stačí nižší práh.
-5. Úvodní zvonky hlídá zvláštní detektor (`Bells.kt`, šablona `intro.bin`). Sleduje 24 tónů zvonků z úvodu
-   a porovnává, kdy který z nich zní, s nahrávkou. Dozvuk tón rozmaže, ale neposune, takže zvonky pozná
-   i v ozvěně už po ~1 s. Poplach nastane při korelaci ≥ 0,6.
-6. Harmonický detektor (`Chroma.kt`, `chroma.bin`): energie ve 36 výškách tónu v oktávě po 128 ms.
-   Posledních ~5 s porovnává s celou nahrávkou pro rychlosti 0,8×–1,35× (výšky se posunou, čas natáhne),
-   takže pozná i zrychlené a zpomalené verze. Přepočítává se jednou za sekundu. Poplach při korelaci ≥ 0,66;
-   jeho práh se uživatelským prahem nesnižuje, protože rezerva nad jinou hudbou je malá (max 0,58).
-7. Když skladbu hraje sám telefon (přepínač „Ztlumit telefon…“):
-   - `MediaWatcher` (přístup k notifikacím) sleduje, co hrají přehrávače (Spotify, YouTube…),
-     a skladbu podle názvu pozastaví dřív, než začne hrát.
-   - `ScreenWatcher` (služba přístupnosti) čte viditelný text na Instagramu, TikToku, Facebooku a YouTube.
-     U reelsů je dole název hudby. Když ho najde, ztlumí média a po odscrollování zvuk vrátí.
-   - Mikrofon: když skladbu chytí a telefon zrovna něco přehrává, ztlumí média.
-   - Volitelně záznam obrazovky (`AudioPlaybackCapture`, jen zvuk): pozná skladbu i bez názvu, zhruba do 1 s.
-     Během záznamu ale Android skrývá notifikace, proto je ve výchozím stavu vypnutý.
+1. Microphone at 16 kHz, source `UNPROCESSED` or `VOICE_RECOGNITION`, so without noise suppression that would cut the music.
+2. Every 0.256 s a spectrogram of the last 2 s is computed. Each band's mean is subtracted, which removes
+   the microphone's coloring and steady noise. Then peaks are found and pairs of peaks become hashes.
+3. New hashes vote for a time offset against the recording. Votes are summed over the last ~3 s,
+   so while the song plays the evidence piles up on one offset, while random matches from noise spread out.
+4. The alarm fires at score ≥ 10 anywhere in the song, or ≥ 8 when the match points into the first 20 s.
+   Only a small fraction of random matches lands in the intro, so a lower threshold is enough there.
+5. The opening bells have their own detector (`Bells.kt`, template `intro.bin`). It follows 24 bell tones from the intro
+   and compares when each of them sounds against the recording. Reverb smears a tone but does not move it,
+   so the bells are recognized even with echo after ~1 s. The alarm fires at correlation ≥ 0.6.
+6. Harmonic detector (`Chroma.kt`, `chroma.bin`): energy in 36 pitches per octave every 128 ms.
+   It compares the last ~5 s with the whole recording at speeds 0.8×–1.35× (pitches shifted, time stretched),
+   so it also catches sped-up and slowed-down versions. It is recomputed once a second. Alarm at correlation ≥ 0.66;
+   the user's threshold never lowers it, because the margin over other music is small (max 0.58).
+7. When the phone itself plays the song (switch "Mute the phone…"):
+   - `MediaWatcher` (notification access) watches what players play (Spotify, YouTube…)
+     and pauses the song by its title before it starts.
+   - `ScreenWatcher` (accessibility service) reads visible text on Instagram, TikTok, Facebook, YouTube and in browsers.
+     Reels show the music title at the bottom. When found, it mutes media and restores the sound after you scroll away.
+   - Microphone: when it catches the song while the phone is playing something, it mutes media.
+   - Optional screen recording (`AudioPlaybackCapture`, audio only): recognizes the song even without a title, in about 1 s.
+     While recording, Android hides notifications, so it is off by default.
 
-## Naměřeno na simulovaném špatném mikrofonu
+## Measured on a simulated bad microphone
 
-Test `Evaluate` pouští skladbu přes telefonní pásmo 300–3400 Hz, dozvuk místnosti (RT60 0,5 s),
-nízkou hlasitost a růžový šum. Prahy jsou nastavené 3 body nad nejvyšší skóre, které daly negativní vzorky:
-šum, skladba pozpátku, skladba o 3 % níž a o 6 % výš a jiné zvonky.
+The `Evaluate` test plays the song through a 300–3400 Hz phone band, room reverb (RT60 0.5 s),
+low volume and pink noise. Thresholds are set 3 points above the highest score of the negative samples:
+noise, the song reversed, other bells and 10 minutes of other music.
 
-Doba od začátku skladby do poplachu, podle odstupu hudby od šumu (SNR):
+Time from the start of the song to the alarm, by signal-to-noise ratio (SNR):
 
-| Kde skladba začne | SNR +30 dB | +15 dB | +5 dB | 0 dB |
+| Where the song starts | SNR +30 dB | +15 dB | +5 dB | 0 dB |
 |---|---|---|---|---|
-| úvod (0–3 s), medián | 1,1 s | 1,1 s | 1,6 s | 7,5 s |
-| uprostřed (30–200 s), medián | 0,9–2,4 s podle šumu, zvonky ho nemění | | | |
+| intro (0–3 s), median | 1.1 s | 1.1 s | 1.4 s | 7.3 s |
+| middle (30–200 s), median | 0.9 s | 1.4 s | 1.9 s | 2.4 s |
 
-Zvuk přímo z telefonu (bez mikrofonu, před skladbou jiná hudba): úvod medián 0,9 s, uprostřed 0,6 s
-(varianta `bell+clean`).
+Audio taken directly from the phone (no microphone, other music before the song): intro median 0.9 s, middle 0.6 s
+(variant `bell+clean`).
 
-Při šumu hlasitějším než hudba (−5 dB) se skladba zachytí jen výjimečně.
+Sped-up and slowed-down versions 0.85×, 0.9×, 1.12×, 1.2×, 1.27×: all caught by the harmonic detector (45/45),
+median 5.2 s (variant `bell+chroma`). The fingerprint alone tolerates only ~1 % speed change.
+Summing the evidence of all detectors (instead of taking the maximum) was tried and did not speed anything up.
 
-Zrychlené a zpomalené verze: otisk snese jen ~1 % změny rychlosti (1,01× ještě projde pomalu, 1,02× už ne).
-Pokrýt 0,8–1,35× by chtělo desítky variant; zkouška s 11 variantami zvedla náhodné shody (práh 10 → 12)
-a zpomalila běžnou detekci uprostřed skladby při +5 dB z 1,9 na 3,2 s, přitom chytala jen přesné rychlosti.
-Proto se nepoužívá (varianta `bell+spd`, `-PevalSpeeds`, `-PevalTestSpeeds`). Zrychlené verze na Instagramu
-a TikToku pokrývá hlídání názvu na obrazovce.
+Threshold for your surroundings: while listening, the app records the highest match level while the song was not playing
+(counted only after a minute without a hit) and after 2 h of listening suggests threshold = highest random match + 3.
 
-Harmonický detektor, test s 10 min jiné hudby (`-PevalNeg`) a variantou `bell+chroma`:
-zrychlené a zpomalené verze 0,85×, 0,9×, 1,12×, 1,2×, 1,27× zachyceny všechny (45/45), medián 5,2 s;
-originál se tím nezpomalil a navíc se chytil i jediný dřív nezachycený případ (72/72).
-Sčítání důkazů všech detektorů (součet úrovní místo maxima) bylo zkoušeno a nic nezrychlilo.
-
-Práh podle okolí: aplikace si při hlídání ukládá nejvyšší úroveň shody, když skladba nehrála
-(započítá se až po minutě bez nálezu), a po 2 h hlídání doporučí práh = nejvyšší náhodná shoda + 3.
-
-Úvod je nejtěžší, protože zvonky jsou asi 4× tišší než zbytek skladby a dozvuk je rozmazává otisk.
-Detektor zvonků to z velké části řeší. Pokus doplnit otisk o varianty s dozvukem (`aug`) přidal náhodné shody
-a zpomalil zbytek skladby, proto se nepoužívá.
-
-Simulace není skutečná místnost. Práh je potřeba ověřit na telefonu: `adb logcat -s SongDetector`
-vypisuje skóre a graf v aplikaci ukazuje shodu v procentech prahu.
+The simulation is not a real room. Check the threshold on the phone: `adb logcat -s SongDetector`
+prints the scores and the chart in the app shows the match as a percentage of the threshold.
 
 ```powershell
-.\gradlew.bat :app:testDebugUnitTest --tests "*Evaluate*" -PevalSong=skladba16k.wav -PevalVariants=bell,bell+clean
+.\gradlew.bat :app:testDebugUnitTest --tests "*Evaluate*" -PevalSong=song16k.wav -PevalNeg=other-music.wav -PevalVariants=bell+chroma
 ```
 
-Kvůli chybě Gradle testy nejdou spustit v cestě s diakritikou. Pro ruční běh zkopíruj projekt jinam,
-skript níže to dělá sám.
+Due to a Gradle bug, tests cannot run in a path with non-ASCII characters. Copy the project elsewhere for a manual run;
+the script below does that by itself.
 
-## Vydání nové verze
+## Releasing a new version
 
-1. Zvyš `versionCode` a `versionName` v `app/build.gradle.kts`, commitni a pushni.
-2. `.	ools
-elease.ps1 "co je nového"`: sestaví podepsané APK a vytvoří GitHub Release `v<verze>`.
+1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`, commit and push.
+2. `.\tools\release.ps1 "what's new"`: builds a signed APK and creates the GitHub Release `v<version>`.
 
-Podpisový klíč a hesla jsou v `keystore.properties` (není v gitu). Bez stejného klíče nejde aplikaci
-aktualizovat, jen odinstalovat a nainstalovat znovu, proto si klíč zálohuj.
+The signing key and passwords are in `keystore.properties` (not in git). Without the same key the app cannot be
+updated, only uninstalled and installed again, so back the key up.
 
-## Licence
-
-GPL-3.0, viz [LICENSE](LICENSE).
-
-## Nový otisk (po změně parametrů v `Config.kt`)
+## New fingerprint (after changing parameters in `Config.kt`)
 
 ```powershell
-.\tools\make-reference.ps1 "C:\cesta\All I Want For Christmas Is You.mp3"
+.\tools\make-reference.ps1 "C:\path\All I Want For Christmas Is You.mp3"
 ```
 
-MP3 a další formáty se převedou přes ffmpeg: buď z PATH, nebo z Python balíčku `imageio-ffmpeg`.
+MP3 and other formats are converted with ffmpeg, either from PATH or from the Python package `imageio-ffmpeg`.
 
-## Omezení
+## Limitations
 
-- Pozná jen tuhle studiovou nahrávku, ne cover, remix ani živé provedení.
-- Když mikrofon používá hovor nebo jiná aplikace, hlídání stojí.
-- Zelená tečka mikrofonu a trvalá notifikace jsou povinné a nejdou skrýt.
-- Zachytávání zvuku telefonu potřebuje souhlas se záznamem obrazovky při každém spuštění hlídání.
-  Aplikace, které zachytávání zakazují, v něm chybí; ty pozná jen mikrofon, když hrají z reproduktoru.
-  Se sluchátky a bez záznamu obrazovky se ztlumení nespustí.
+- The fingerprint and the bells only recognize this studio recording. The harmonic detector may also catch a cover
+  or remix, a live performance less likely.
+- While a call or another app uses the microphone, listening pauses.
+- The green microphone dot and the persistent notification are required and cannot be hidden.
+- Capturing the phone's audio needs screen recording consent every time listening starts.
+  Apps that forbid capture are missing from it; those are only caught by the microphone when they play through the speaker.
+  With headphones and without screen recording, muting does not trigger.
+
+## License
+
+GPL-3.0, see [LICENSE](LICENSE).

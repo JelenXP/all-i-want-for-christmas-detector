@@ -65,7 +65,7 @@ object Updater {
     fun download(ctx: Context, rel: Release): Long {
         val req = DownloadManager.Request(Uri.parse(rel.apkUrl))
             .setTitle("Song Detector ${rel.version}")
-            .setDescription("Po stažení klepni a nainstaluj")
+            .setDescription(ctx.getString(R.string.update_dl_desc))
             .setMimeType("application/vnd.android.package-archive")
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
             .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, rel.apkName)

@@ -53,7 +53,7 @@ class ScoreView(ctx: Context, attrs: AttributeSet?) : View(ctx, attrs) {
     private val top get() = 10 * dp
     private val bottom get() = height - 1 * dp
     private val knobR = 7 * dp
-    private val chartW get() = width - (labelPaint.measureText("práh 25") + knobR * 2 + 10 * dp)
+    private val chartW get() = width - (labelPaint.measureText(context.getString(R.string.chart_threshold, 25)) + knobR * 2 + 10 * dp)
 
     init {
         isFocusable = true
@@ -106,7 +106,7 @@ class ScoreView(ctx: Context, attrs: AttributeSet?) : View(ctx, attrs) {
         val kx = cw + 4 * dp + knobR
         c.drawCircle(kx, ty, if (dragging) knobR * 1.25f else knobR, knobPaint)
         val fm = labelPaint.fontMetrics
-        c.drawText("práh $step", kx + knobR + 6 * dp, ty - (fm.ascent + fm.descent) / 2, labelPaint)
+        c.drawText(context.getString(R.string.chart_threshold, step), kx + knobR + 6 * dp, ty - (fm.ascent + fm.descent) / 2, labelPaint)
     }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
@@ -161,6 +161,6 @@ class ScoreView(ctx: Context, attrs: AttributeSet?) : View(ctx, attrs) {
     }
 
     private fun updateDescription() {
-        contentDescription = "Graf shody. Práh poplachu $step, výchozí ${Config.MIN_MATCHES}. Šipkami nahoru a dolů ho posuneš."
+        contentDescription = context.getString(R.string.chart_desc, step, Config.MIN_MATCHES)
     }
 }

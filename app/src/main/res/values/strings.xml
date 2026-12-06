@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="screen_watcher_label">Song Detector: názvy hudby</string>
+    <string name="screen_watcher_desc">Na Instagramu, TikToku, Facebooku, YouTube a v prohlížečích hledá v textu na obrazovce název All I Want for Christmas Is You. U reelsů je dole název hudby. Když ho najde, ztlumí zvuk médií, a když zmizí, zvuk vrátí. Text se nikam neukládá ani neposílá. Internet aplikace používá jen ke kontrole nové verze na GitHubu.</string>
+</resources>

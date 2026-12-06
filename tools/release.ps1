@@ -24,6 +24,9 @@ $ErrorActionPreference = 'Stop'
 $apk = Join-Path $env:TEMP "song-detector-$version.apk"
 Copy-Item 'app\build\outputs\apk\release\app-release.apk' $apk -Force
 if (-not $Notes) { $Notes = "Song Detector $version" }
-gh release create $tag $apk --title "Song Detector $version" --notes $Notes
+# poznámky přes soubor: PowerShell 5.1 jinak rozbije uvozovky a víc řádků v argumentu
+$notesFile = Join-Path $env:TEMP "song-detector-notes.md"
+[IO.File]::WriteAllText($notesFile, $Notes, (New-Object Text.UTF8Encoding $false))
+gh release create $tag $apk --title "Song Detector $version" --notes-file $notesFile
 if ($LASTEXITCODE -ne 0) { throw "Vytvoření vydání selhalo" }
 Write-Host "Vydáno $tag. Aplikace ho nabídne při příštím otevření."

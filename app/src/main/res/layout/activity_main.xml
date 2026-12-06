@@ -17,13 +17,41 @@
         android:paddingEnd="20dp"
         android:paddingBottom="24dp">
 
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="sans-serif-medium"
-            android:text="@string/app_name"
-            android:textColor="@color/text_primary"
-            android:textSize="20sp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/app_name"
+                android:textColor="@color/text_primary"
+                android:textSize="20sp" />
+
+            <!-- Jazyk: každá volba svým jménem, aby ji našel i ten, kdo druhému jazyku nerozumí -->
+            <LinearLayout
+                android:id="@+id/langSwitch"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:background="@drawable/seg_track"
+                android:orientation="horizontal"
+                android:padding="2dp">
+
+                <TextView
+                    android:id="@+id/langCs"
+                    style="@style/Segment"
+                    android:text="@string/lang_cs" />
+
+                <TextView
+                    android:id="@+id/langEn"
+                    style="@style/Segment"
+                    android:text="@string/lang_en" />
+            </LinearLayout>
+        </LinearLayout>
 
         <TextView
             android:id="@+id/countdown"

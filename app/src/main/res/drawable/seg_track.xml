@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Podklad přepínače jazyka: jemný krok nad pozadím, rádius 10 = vnitřní 8 + odsazení 2 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/hairline" />
+    <corners android:radius="10dp" />
+</shape>

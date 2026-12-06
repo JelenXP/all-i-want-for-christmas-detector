@@ -27,6 +27,9 @@ import kotlin.concurrent.thread
  */
 class DetectorService : Service() {
 
+    // jazyk aplikace i v oznámeních na Androidu 12 a starším
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(Lang.wrap(newBase))
+
     @Volatile private var running = false
     @Volatile private var capturing = false
     private var micThread: Thread? = null

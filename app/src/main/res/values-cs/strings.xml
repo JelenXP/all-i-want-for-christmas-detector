@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="lang_desc">Jazyk aplikace</string>
     <string name="update_download">Stáhnout aktualizaci</string>
     <string name="watched_song">Hlídaná skladba</string>
     <string name="chart_caption">Shoda za posledních 20 s. Čáru prahu posuneš prstem: výš znamená méně falešných poplachů, níž citlivější hlídání.</string>

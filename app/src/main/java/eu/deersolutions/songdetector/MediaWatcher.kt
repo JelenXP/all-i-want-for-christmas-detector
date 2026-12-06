@@ -17,6 +17,9 @@ import android.util.Log
  */
 class MediaWatcher : NotificationListenerService() {
 
+    // jazyk aplikace i v oznámeních na Androidu 12 a starším
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(Lang.wrap(newBase))
+
     private val main = Handler(Looper.getMainLooper())
     private val watched = HashMap<Any, Pair<MediaController, MediaController.Callback>>()
     private var msm: MediaSessionManager? = null

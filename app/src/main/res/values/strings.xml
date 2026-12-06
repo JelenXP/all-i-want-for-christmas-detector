@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">Song Detector</string>
+    <string name="lang_cs" translatable="false">Čeština</string>
+    <string name="lang_en" translatable="false">English</string>
+    <string name="lang_desc">App language</string>
     <string name="update_download">Download update</string>
     <string name="watched_song">Watched song</string>
     <string name="chart_caption">Match over the last 20 s. Drag the threshold line: higher means fewer false alarms, lower means more sensitive listening.</string>

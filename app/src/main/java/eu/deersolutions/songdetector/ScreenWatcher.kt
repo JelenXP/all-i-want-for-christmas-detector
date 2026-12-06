@@ -15,6 +15,9 @@ import android.view.accessibility.AccessibilityNodeInfo
  */
 class ScreenWatcher : AccessibilityService() {
 
+    // jazyk aplikace i v oznámeních na Androidu 12 a starším
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(Lang.wrap(newBase))
+
     private val main = Handler(Looper.getMainLooper())
     private var lastScan = 0L
     private var pending = false

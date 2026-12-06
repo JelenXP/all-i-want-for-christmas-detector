@@ -45,6 +45,8 @@ class MainActivity : ComponentActivity() {
     private lateinit var muteSwitch: Switch
     private lateinit var muteInfo: TextView
     private lateinit var muteOptions: View
+    private lateinit var langCs: TextView
+    private lateinit var langEn: TextView
     private lateinit var updateCard: View
     private lateinit var updateTitle: TextView
     private lateinit var updateText: TextView
@@ -76,6 +78,8 @@ class MainActivity : ComponentActivity() {
             showError(getString(R.string.err_projection))
         startDetector(if (ok) res else null)
     }
+
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(Lang.wrap(newBase))
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -162,6 +166,15 @@ class MainActivity : ComponentActivity() {
             else requestAndStart()
         }
         findViewById<View>(R.id.batteryLink).setOnClickListener { requestBatteryExemption() }
+
+        langCs = findViewById(R.id.langCs)
+        langEn = findViewById(R.id.langEn)
+        findViewById<View>(R.id.langSwitch).contentDescription = getString(R.string.lang_desc)
+        val lang = Lang.current(this)
+        langCs.isSelected = lang == "cs"
+        langEn.isSelected = lang == "en"
+        langCs.setOnClickListener { if (Lang.current(this) != "cs") Lang.set(this, "cs") }
+        langEn.setOnClickListener { if (Lang.current(this) != "en") Lang.set(this, "en") }
 
         updateCard = findViewById(R.id.updateCard)
         updateTitle = findViewById(R.id.updateTitle)

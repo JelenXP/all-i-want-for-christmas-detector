@@ -11,7 +11,7 @@ Instalaci potvrzuje uživatel sám.
 
 ## Stažení
 
-Hotové APK je v [Releases](https://github.com/JelenXP/song-detector/releases). Při instalaci mimo obchod
+Hotové APK je v [Releases](https://github.com/JelenXP/all-i-want-for-christmas-detector/releases). Při instalaci mimo obchod
 Android i antivir (např. AVG) varují; aplikace potřebuje mikrofon a běží na pozadí.
 
 ## Sestavení a instalace
